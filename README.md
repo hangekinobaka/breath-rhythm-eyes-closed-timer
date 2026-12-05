@@ -1,0 +1,59 @@
+# 呼吸节奏 · 闭眼计时器 / Breath Rhythm · Eyes-Closed Timer
+
+## 中文
+
+### 关于
+
+这是一个用 **Vibe coding** 方式做出来的小工具，主要目的是作者为了方便自己练习开发；顺带也能用来练呼吸。它是一个单文件网页应用，无需安装依赖、无需联网。
+
+### 使用
+
+直接用浏览器打开 `index.html` 即可。点击「开始」后计时器启动；浏览器要求先有一次用户操作才允许发声。
+
+### 功能
+
+- 四段时长可分别设置，填 `0` 会自动跳过该阶段；运行中修改会按新时长重新开始当前阶段
+- 四种预设：箱式 4-4-4-4、安睡 4-7-8、放松 4-0-6、深长 5-5-5-5
+- 循环轮数（`0` = 无限）、音量调节
+- 三种声音提示**默认全部开启**：阶段提示音、语音播报、每秒轻响，可分别关闭
+- 中文 / English 语言切换，选择会保存在浏览器本地
+- 呼吸光环与倒计时、暂停 / 继续 / 重置、全屏、屏幕常亮
+- 快捷键：`空格` 开始 / 暂停，`R` 重置，`F` 全屏
+
+### 声音说明
+
+提示音由 Web Audio API 实时合成，不依赖音频文件：吸气上扬、憋气低音、呼气下降、停住轻音，结束时播放三音和弦。语音播报使用浏览器自带的 `speechSynthesis`，实际音色取决于系统安装的语音包。
+
+### 文件
+
+- `index.html`：全部界面、样式和逻辑
+- `README.md`：本说明
+
+## English
+
+### About
+
+A small tool built with **vibe coding**, primarily so the author can practice development — it also works as a breathing timer. It is a single-file web app with no dependencies and no network required.
+
+### Usage
+
+Open `index.html` directly in a browser. Press **Start** to begin; browsers require a user interaction before audio can play.
+
+### Features
+
+- Four adjustable durations; `0` skips that phase. Editing while running restarts the current phase with the new duration
+- Four presets: Box 4-4-4-4, Sleep 4-7-8, Relax 4-0-6, Deep 5-5-5-5
+- Cycle count (`0` = endless) and volume control
+- All three sound cues **enabled by default**: phase cues, voice announcements, and second ticks; each can be turned off individually
+- Chinese / English UI switch, with the choice saved locally in the browser
+- Breathing orb and countdown; pause / resume / reset, fullscreen, and screen wake lock
+- Shortcuts: `Space` start/pause, `R` reset, `F` fullscreen
+
+### Sound
+
+Cue tones are synthesized in real time with the Web Audio API — no audio files involved: rising for inhale, low and steady for hold, falling for exhale, soft and low for rest, plus a three-note chord on completion. Voice announcements use the browser's built-in `speechSynthesis`; the actual voice depends on the speech packs installed on the system.
+
+### Files
+
+- `index.html`: all UI, styles, and logic
+- `README.md`: this document
