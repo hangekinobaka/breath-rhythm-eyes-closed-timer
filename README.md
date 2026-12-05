@@ -14,6 +14,7 @@
 
 - 四段时长可分别设置，填 `0` 会自动跳过该阶段；运行中修改会按新时长重新开始当前阶段
 - 四种预设：箱式 4-4-4-4、安睡 4-7-8、放松 4-0-6、深长 5-5-5-5
+- 「记住常用搭配」选项：每次开始计时自动记录当前四段秒数，按使用次数排序展示（最多 8 个），点击即可套用，可单项删除或清空；记录保存在浏览器本地
 - 循环轮数（`0` = 无限）、音量调节
 - 三种声音提示**默认全部开启**：阶段提示音、语音播报、每秒轻响，可分别关闭
 - 中文 / English 语言切换，选择会保存在浏览器本地
@@ -43,6 +44,7 @@ Open `index.html` directly in a browser. Press **Start** to begin; browsers requ
 
 - Four adjustable durations; `0` skips that phase. Editing while running restarts the current phase with the new duration
 - Four presets: Box 4-4-4-4, Sleep 4-7-8, Relax 4-0-6, Deep 5-5-5-5
+- "Remember frequent combos" option: every Start records the current four durations, sorted by usage count (up to 8). Click a combo to apply it, remove one, or clear all. Data is stored locally in the browser
 - Cycle count (`0` = endless) and volume control
 - All three sound cues **enabled by default**: phase cues, voice announcements, and second ticks; each can be turned off individually
 - Chinese / English UI switch, with the choice saved locally in the browser

@@ -208,6 +208,24 @@
   .chip:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); border-color: var(--accent); }
   .chip:disabled { opacity: 0.4; cursor: not-allowed; }
 
+  [hidden] { display: none !important; }
+
+  .frequent { margin-top: 8px; }
+
+  .frequent-chip { display: inline-flex; align-items: center; gap: 8px; }
+
+  .chip-remove {
+    margin-left: 2px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .chip-remove:hover { color: #fca5a5; }
+
+  .chip.clear { background: transparent; color: var(--muted); }
+
   .stage-card {
     display: flex;
     flex-direction: column;
@@ -379,12 +397,15 @@
       <button type="button" class="chip" data-preset="5,5,5,5" data-i18n="presetDeep">深长 5-5-5-5</button>
     </div>
 
+    <div class="presets frequent" id="frequentGroup" aria-label="Frequent timing combos" hidden></div>
+
     <div class="options">
       <label class="option" for="cycles"><span data-i18n="cyclesLabel">循环</span><input id="cycles" type="number" min="0" max="99" step="1" value="0" inputmode="numeric" /><span data-i18n="cyclesUnit">轮（0 = 无限）</span></label>
       <label class="option" for="volume"><span data-i18n="volumeLabel">音量</span><input id="volume" type="range" min="0" max="100" value="70" /></label>
       <label class="option"><input id="sound" type="checkbox" checked /><span data-i18n="soundLabel">阶段提示音</span></label>
       <label class="option"><input id="voice" type="checkbox" checked /><span data-i18n="voiceLabel">语音播报</span></label>
       <label class="option"><input id="tick" type="checkbox" checked /><span data-i18n="tickLabel">每秒轻响</span></label>
+      <label class="option"><input id="rememberFrequent" type="checkbox" checked /><span data-i18n="rememberFrequent">记住常用搭配</span></label>
     </div>
     <div id="message" class="message" role="status" aria-live="polite"></div>
   </section>
@@ -422,6 +443,7 @@
     inhale: $('inhale'), hold: $('hold'), exhale: $('exhale'), rest: $('rest'),
     cycles: $('cycles'), volume: $('volume'), sound: $('sound'), voice: $('voice'), tick: $('tick'),
     lang: $('lang'), settingsSection: $('settingsSection'), presetsGroup: $('presetsGroup'), stageSection: $('stageSection'),
+    frequentGroup: $('frequentGroup'), rememberFrequent: $('rememberFrequent'),
     stage: $('stage'), progress: $('progress'), phase: $('phase'), time: $('time'),
     total: $('total'), status: $('status'), message: $('message'),
     start: $('start'), reset: $('reset'), fullscreen: $('fullscreen'),
@@ -435,6 +457,8 @@
       inhale: '吸气', hold: '憋气', exhale: '呼气', rest: '停住', seconds: '秒',
       presetBox: '箱式 4-4-4-4', presetSleep: '安睡 4-7-8',
       presetRelax: '放松 4-0-6', presetDeep: '深长 5-5-5-5',
+      rememberFrequent: '记住常用搭配', frequentAria: '常用秒数搭配',
+      removeFrequent: '移除该搭配', clearFrequent: '清空常用',
       languageLabel: '语言', cyclesLabel: '循环', cyclesUnit: '轮（0 = 无限）', volumeLabel: '音量',
       soundLabel: '阶段提示音', voiceLabel: '语音播报', tickLabel: '每秒轻响',
       ready: '准备', setDurations: '请至少设置一个大于 0 秒的阶段', idleHint: '设置时长后点击开始',
@@ -453,6 +477,8 @@
       inhale: 'Inhale', hold: 'Hold', exhale: 'Exhale', rest: 'Rest', seconds: 's',
       presetBox: 'Box 4-4-4-4', presetSleep: 'Sleep 4-7-8',
       presetRelax: 'Relax 4-0-6', presetDeep: 'Deep 5-5-5-5',
+      rememberFrequent: 'Remember frequent combos', frequentAria: 'Frequent timing combos',
+      removeFrequent: 'Remove this combo', clearFrequent: 'Clear all',
       languageLabel: 'Language', cyclesLabel: 'Cycles', cyclesUnit: 'rounds (0 = endless)', volumeLabel: 'Volume',
       soundLabel: 'Phase cues', voiceLabel: 'Voice cues', tickLabel: 'Second ticks',
       ready: 'Ready', setDurations: 'Set at least one duration greater than 0', idleHint: 'Set durations, then press Start',
@@ -473,6 +499,16 @@
     if (savedLang === 'en' || savedLang === 'zh') lang = savedLang;
   } catch (e) {}
 
+  var FREQUENT_KEY = 'breath-frequent-presets';
+  var REMEMBER_KEY = 'breath-remember-presets';
+  var MAX_FREQUENT = 8;
+  var rememberFrequent = true;
+  var frequentList = [];
+
+  try {
+    rememberFrequent = localStorage.getItem(REMEMBER_KEY) !== '0';
+  } catch (e) {}
+
   function t(key, vars) {
     var text = STRINGS[lang][key] || STRINGS.zh[key] || key;
     if (vars) {
@@ -491,10 +527,12 @@
     });
     els.settingsSection.setAttribute('aria-label', t('settingsAria'));
     els.presetsGroup.setAttribute('aria-label', t('presetsAria'));
+    els.frequentGroup.setAttribute('aria-label', t('frequentAria'));
     els.stageSection.setAttribute('aria-label', t('stageAria'));
     els.lang.value = lang;
     els.lang.setAttribute('aria-label', t('languageLabel'));
     els.fullscreen.textContent = t(document.fullscreenElement ? 'exitFullscreen' : 'fullscreen');
+    renderFrequent();
     render();
     setControls();
   }
@@ -552,6 +590,92 @@
           duration: (Number(item[1]) || 0) * 1000
         };
       });
+  }
+
+  function sortFrequent() {
+    frequentList.sort(function (a, b) {
+      return b.count - a.count || b.updatedAt - a.updatedAt;
+    });
+    frequentList = frequentList.slice(0, MAX_FREQUENT);
+  }
+
+  function loadFrequent() {
+    try {
+      var raw = localStorage.getItem(FREQUENT_KEY);
+      var data = raw ? JSON.parse(raw) : [];
+      frequentList = Array.isArray(data) ? data.filter(function (item) {
+        return item && typeof item.key === 'string' && /^\d+(,\d+){3}$/.test(item.key);
+      }).map(function (item) {
+        return {
+          key: item.key,
+          count: Math.max(1, Math.round(Number(item.count) || 1)),
+          updatedAt: Number(item.updatedAt) || 0
+        };
+      }) : [];
+    } catch (e) {
+      frequentList = [];
+    }
+    sortFrequent();
+  }
+
+  function persistFrequent() {
+    try { localStorage.setItem(FREQUENT_KEY, JSON.stringify(frequentList)); } catch (e) {}
+  }
+
+  function recordFrequent() {
+    if (!rememberFrequent) return;
+    var key = ['inhale', 'hold', 'exhale', 'rest'].map(function (id) {
+      var v = Math.round(Number(els[id].value) || 0);
+      return Math.max(0, Math.min(60, v));
+    }).join(',');
+    if (key === '0,0,0,0') return;
+
+    var found = null;
+    for (var i = 0; i < frequentList.length; i++) {
+      if (frequentList[i].key === key) { found = frequentList[i]; break; }
+    }
+    if (found) {
+      found.count += 1;
+      found.updatedAt = Date.now();
+    } else {
+      frequentList.push({ key: key, count: 1, updatedAt: Date.now() });
+    }
+    sortFrequent();
+    persistFrequent();
+    renderFrequent();
+  }
+
+  function renderFrequent() {
+    els.frequentGroup.innerHTML = '';
+    els.frequentGroup.hidden = !rememberFrequent || frequentList.length === 0;
+    if (els.frequentGroup.hidden) return;
+
+    frequentList.forEach(function (item) {
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip frequent-chip';
+      chip.setAttribute('data-frequent', item.key);
+
+      var label = document.createElement('span');
+      label.textContent = item.key.replace(/,/g, '-');
+
+      var remove = document.createElement('span');
+      remove.className = 'chip-remove';
+      remove.setAttribute('data-remove', item.key);
+      remove.setAttribute('title', t('removeFrequent'));
+      remove.textContent = '×';
+
+      chip.appendChild(label);
+      chip.appendChild(remove);
+      els.frequentGroup.appendChild(chip);
+    });
+
+    var clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'chip clear';
+    clear.setAttribute('data-clear', '1');
+    clear.textContent = t('clearFrequent');
+    els.frequentGroup.appendChild(clear);
   }
 
   function render() {
@@ -798,6 +922,7 @@
       els.message.textContent = t('setDurations');
       return;
     }
+    recordFrequent();
 
     cycle = 1;
     phaseIndex = 0;
@@ -865,6 +990,45 @@
     });
   });
 
+  function applyFrequentValues(key) {
+    var values = key.split(',');
+    els.inhale.value = values[0];
+    els.hold.value = values[1];
+    els.exhale.value = values[2];
+    els.rest.value = values[3];
+    applySettingsChange();
+  }
+
+  els.frequentGroup.addEventListener('click', function (e) {
+    var target = e.target;
+    if (target.nodeType !== 1) target = target.parentNode;
+
+    var remove = target.closest('[data-remove]');
+    if (remove) {
+      var keyToRemove = remove.getAttribute('data-remove');
+      frequentList = frequentList.filter(function (item) { return item.key !== keyToRemove; });
+      persistFrequent();
+      renderFrequent();
+      return;
+    }
+
+    if (target.closest('[data-clear]')) {
+      frequentList = [];
+      persistFrequent();
+      renderFrequent();
+      return;
+    }
+
+    var chip = target.closest('[data-frequent]');
+    if (chip) applyFrequentValues(chip.getAttribute('data-frequent'));
+  });
+
+  els.rememberFrequent.addEventListener('change', function () {
+    rememberFrequent = els.rememberFrequent.checked;
+    try { localStorage.setItem(REMEMBER_KEY, rememberFrequent ? '1' : '0'); } catch (e) {}
+    renderFrequent();
+  });
+
   els.fullscreen.addEventListener('click', function () {
     try {
       if (!document.fullscreenElement) {
@@ -909,6 +1073,8 @@
     }
   });
 
+  loadFrequent();
+  els.rememberFrequent.checked = rememberFrequent;
   applyLocale();
   applySettingsChange();
 })();
