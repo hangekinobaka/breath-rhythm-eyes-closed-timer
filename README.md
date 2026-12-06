@@ -4,7 +4,7 @@
 
 ### 关于
 
-这是一个用 **Vibe coding** 方式做出来的小工具，主要目的是作者为了方便自己练习开发；顺带也能用来练呼吸。它是一个单文件网页应用，无需安装依赖、无需联网。
+我因为需要一个好用的呼吸计时器，找了一圈发现网上没有顺手的，就干脆用 **Vibe coding** 做了一个；顺便也练了练 Vibe coding。它是一个单文件网页应用，无需安装依赖、无需联网。
 
 ### 使用
 
@@ -14,7 +14,7 @@
 
 - 四段时长可分别设置，填 `0` 会自动跳过该阶段；运行中修改会按新时长重新开始当前阶段
 - 四种预设：箱式 4-4-4-4、安睡 4-7-8、放松 4-0-6、深长 5-5-5-5
-- 「记住常用搭配」选项：每次开始计时自动记录当前四段秒数，按使用次数排序展示（最多 8 个），点击即可套用，可单项删除或清空；记录保存在浏览器本地
+- 「记住常用搭配」选项：每次开始计时自动记录用户自定义的秒数组合（内置预设不记录），按使用次数排序展示（最多 8 个），点击即可套用，可单项删除或清空；记录保存在浏览器本地
 - 循环轮数（`0` = 无限）、音量调节
 - 三种声音提示**默认全部开启**：阶段提示音、语音播报、每秒轻响，可分别关闭
 - 中文 / English 语言切换，选择会保存在浏览器本地
@@ -34,7 +34,7 @@
 
 ### About
 
-A small tool built with **vibe coding**, primarily so the author can practice development — it also works as a breathing timer. It is a single-file web app with no dependencies and no network required.
+I needed a good breathing timer, but couldn't find one online that felt right, so I built one with **vibe coding** — and practiced vibe coding along the way. It is a single-file web app with no dependencies and no network required.
 
 ### Usage
 
@@ -44,7 +44,7 @@ Open `index.html` directly in a browser. Press **Start** to begin; browsers requ
 
 - Four adjustable durations; `0` skips that phase. Editing while running restarts the current phase with the new duration
 - Four presets: Box 4-4-4-4, Sleep 4-7-8, Relax 4-0-6, Deep 5-5-5-5
-- "Remember frequent combos" option: every Start records the current four durations, sorted by usage count (up to 8). Click a combo to apply it, remove one, or clear all. Data is stored locally in the browser
+- "Remember frequent combos" option: every Start records custom four-duration combos (built-in presets are excluded), sorted by usage count (up to 8). Click a combo to apply it, remove one, or clear all. Data is stored locally in the browser
 - Cycle count (`0` = endless) and volume control
 - All three sound cues **enabled by default**: phase cues, voice announcements, and second ticks; each can be turned off individually
 - Chinese / English UI switch, with the choice saved locally in the browser

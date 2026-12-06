@@ -208,6 +208,17 @@
   .chip:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); border-color: var(--accent); }
   .chip:disabled { opacity: 0.4; cursor: not-allowed; }
 
+  #presetsGroup .chip {
+    background: linear-gradient(135deg, rgba(156, 220, 255, 0.2), rgba(143, 155, 255, 0.16));
+    border-color: rgba(156, 220, 255, 0.32);
+    color: #eaf3ff;
+  }
+
+  #presetsGroup .chip:hover:not(:disabled) {
+    background: linear-gradient(135deg, rgba(156, 220, 255, 0.3), rgba(143, 155, 255, 0.24));
+    border-color: var(--accent);
+  }
+
   [hidden] { display: none !important; }
 
   .frequent { margin-top: 8px; }
@@ -504,6 +515,13 @@
   var MAX_FREQUENT = 8;
   var rememberFrequent = true;
   var frequentList = [];
+  var BUILT_IN_PRESETS = Array.prototype.map.call(els.presets, function (btn) {
+    return btn.getAttribute('data-preset');
+  });
+
+  function isBuiltInPreset(key) {
+    return BUILT_IN_PRESETS.indexOf(key) !== -1;
+  }
 
   try {
     rememberFrequent = localStorage.getItem(REMEMBER_KEY) !== '0';
@@ -604,7 +622,9 @@
       var raw = localStorage.getItem(FREQUENT_KEY);
       var data = raw ? JSON.parse(raw) : [];
       frequentList = Array.isArray(data) ? data.filter(function (item) {
-        return item && typeof item.key === 'string' && /^\d+(,\d+){3}$/.test(item.key);
+        return item && typeof item.key === 'string'
+          && /^\d+(,\d+){3}$/.test(item.key)
+          && !isBuiltInPreset(item.key);
       }).map(function (item) {
         return {
           key: item.key,
@@ -616,6 +636,7 @@
       frequentList = [];
     }
     sortFrequent();
+    persistFrequent();
   }
 
   function persistFrequent() {
@@ -628,7 +649,7 @@
       var v = Math.round(Number(els[id].value) || 0);
       return Math.max(0, Math.min(60, v));
     }).join(',');
-    if (key === '0,0,0,0') return;
+    if (key === '0,0,0,0' || isBuiltInPreset(key)) return;
 
     var found = null;
     for (var i = 0; i < frequentList.length; i++) {
