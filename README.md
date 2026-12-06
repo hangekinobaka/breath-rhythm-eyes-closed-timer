@@ -4,7 +4,7 @@
 
 ### 关于
 
-我因为需要一个好用的呼吸计时器，找了一圈发现网上没有顺手的，就干脆用 **Vibe coding** 做了一个；顺便也练了练 Vibe coding。它是一个单文件网页应用，无需安装依赖、无需联网。界面是为睡前场景设计的暗色极简风格：第一屏是标题与设置，向下滚动会自动吸附到第二屏居中的呼吸球体，点按球体即可开始 / 暂停；不依赖任何外部图片或字体。
+我因为需要一个好用的呼吸计时器，找了一圈发现网上没有顺手的，就干脆用 **Vibe coding** 做了一个；顺便也练了练 Vibe coding。它是一个纯静态网页应用（HTML / CSS / JS 三个文件），无需安装依赖、无需联网。界面是为睡前场景设计的暗色极简风格：第一屏是标题与设置，向下滚动会自动吸附到第二屏居中的呼吸球体，点按球体即可开始 / 暂停；不依赖任何外部图片或字体。
 
 ### 使用
 
@@ -29,14 +29,18 @@
 
 ### 文件
 
-- `index.html`：全部界面、样式和逻辑
+- `index.html`：页面结构
+- `style.css`：样式与主题
+- `app.js`：计时、声音与交互逻辑
+- `favicon.ico`：浏览器标签图标
+- `imgs/`：图标原图与缩放后的移动端图标（180×180、192×192）
 - `README.md`：本说明
 
 ## English
 
 ### About
 
-I needed a good breathing timer, but couldn't find one online that felt right, so I built one with **vibe coding** — and practiced vibe coding along the way. It is a single-file web app with no dependencies and no network required. The dark, minimal interface is made for bedtime: the first screen holds the title and settings, and scrolling down snaps to a second screen with a breathing orb centered. Tap the orb to start/pause. No external images or fonts.
+I needed a good breathing timer, but couldn't find one online that felt right, so I built one with **vibe coding** — and practiced vibe coding along the way. It is a plain static web app (HTML / CSS / JS files) with no dependencies and no network required. The dark, minimal interface is made for bedtime: the first screen holds the title and settings, and scrolling down snaps to a second screen with a breathing orb centered. Tap the orb to start/pause. No external images or fonts.
 
 ### Usage
 
@@ -61,5 +65,9 @@ Cue tones are synthesized in real time with the Web Audio API — no audio files
 
 ### Files
 
-- `index.html`: all UI, styles, and logic
+- `index.html`: page structure
+- `style.css`: styles and themes
+- `app.js`: timer, audio, and interaction logic
+- `favicon.ico`: browser tab icon
+- `imgs/`: source art and resized mobile icons (180×180, 192×192)
 - `README.md`: this document
