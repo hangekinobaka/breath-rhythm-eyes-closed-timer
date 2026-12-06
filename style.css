@@ -141,7 +141,33 @@
   .lang-switch option { background: #262138; color: var(--text); }
 
   .setup-header { text-align: center; }
-  .brand-mark { display: block; width: 36px; height: 36px; margin: 0 auto 10px; color: var(--muted); }
+  .brand-badge {
+    position: relative;
+    width: 104px;
+    height: 104px;
+    margin: 0 auto 12px;
+    display: grid;
+    place-items: center;
+  }
+  .brand-badge::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 36%, var(--accent) 0%, transparent 70%);
+    opacity: 0.16;
+    box-shadow: 0 0 36px var(--accent), inset 0 0 24px rgba(255, 255, 255, 0.04);
+  }
+  .brand-mark {
+    position: relative;
+    display: block;
+    width: 76px;
+    height: 76px;
+    object-fit: contain;
+    border-radius: 50%;
+    mix-blend-mode: screen;
+    opacity: 0.92;
+  }
   h1 {
     margin: 0;
     font-family: var(--serif);
