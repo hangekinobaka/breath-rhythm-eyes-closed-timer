@@ -4,11 +4,11 @@
 
 ### 关于
 
-我因为需要一个好用的呼吸计时器，找了一圈发现网上没有顺手的，就干脆用 **Vibe coding** 做了一个；顺便也练了练 Vibe coding。它是一个单文件网页应用，无需安装依赖、无需联网。界面是为睡前场景设计的暗色极简风格：屏幕中央只有一颗会随呼吸起伏的球体，点按球体即可开始 / 暂停；设置收在右上角，不依赖任何外部图片或字体。
+我因为需要一个好用的呼吸计时器，找了一圈发现网上没有顺手的，就干脆用 **Vibe coding** 做了一个；顺便也练了练 Vibe coding。它是一个单文件网页应用，无需安装依赖、无需联网。界面是为睡前场景设计的暗色极简风格：第一屏是标题与设置，向下滚动会自动吸附到第二屏居中的呼吸球体，点按球体即可开始 / 暂停；不依赖任何外部图片或字体。
 
 ### 使用
 
-直接用浏览器打开 `index.html` 即可。点击中央球体开始 / 暂停，右上角「设置」可调整时长等参数；浏览器要求先有一次用户操作才允许发声。
+直接用浏览器打开 `index.html` 即可。在第一屏调整时长等参数，向下滚动（或点「开始呼吸 ↓」）会自动对齐到计时器一屏；点击中央球体开始 / 暂停。浏览器要求先有一次用户操作才允许发声。
 
 ### 功能
 
@@ -16,9 +16,11 @@
 - 四种预设：箱式 4-4-4-4、安睡 4-7-8、放松 4-0-6、深长 5-5-5-5
 - 「记住常用搭配」选项：每次开始计时自动记录用户自定义的秒数组合（内置预设不记录），按使用次数排序展示（最多 8 个），点击即可套用，可单项删除或清空；记录保存在浏览器本地
 - 循环轮数（`0` = 无限）、音量调节
+- 四套深色渐变主题：太空、森林、海洋、太极，默认太空；主题选择保存在浏览器本地。文字统一使用紫色系（各主题略有差异），不用白色系
 - 三种声音提示**默认全部开启**：阶段提示音、语音播报、每秒轻响，可分别关闭
 - 中文 / English 语言切换，选择会保存在浏览器本地
-- 中央呼吸球体（兼开始 / 暂停按钮）+ 超大倒计时；重置、全屏、屏幕常亮
+- 两屏滚动吸附布局：标题 + 设置在上，居中呼吸球体（兼开始 / 暂停按钮）+ 超大倒计时在下
+- 重置、全屏、屏幕常亮
 - 快捷键：`空格` 开始 / 暂停，`R` 重置，`F` 全屏
 
 ### 声音说明
@@ -34,11 +36,11 @@
 
 ### About
 
-I needed a good breathing timer, but couldn't find one online that felt right, so I built one with **vibe coding** — and practiced vibe coding along the way. It is a single-file web app with no dependencies and no network required. The dark, minimal interface is made for bedtime: a single breathing orb sits in the center and doubles as the start/pause button, while settings stay tucked away in the top-right corner. No external images or fonts.
+I needed a good breathing timer, but couldn't find one online that felt right, so I built one with **vibe coding** — and practiced vibe coding along the way. It is a single-file web app with no dependencies and no network required. The dark, minimal interface is made for bedtime: the first screen holds the title and settings, and scrolling down snaps to a second screen with a breathing orb centered. Tap the orb to start/pause. No external images or fonts.
 
 ### Usage
 
-Open `index.html` directly in a browser. Tap the orb to start/pause; use **Settings** in the top-right to adjust durations. Browsers require a user interaction before audio can play.
+Open `index.html` directly in a browser. Adjust durations on the first screen, then scroll down (or tap **Start breathing ↓**) to snap to the centered timer; tap the orb to start/pause. Browsers require a user interaction before audio can play.
 
 ### Features
 
@@ -46,9 +48,11 @@ Open `index.html` directly in a browser. Tap the orb to start/pause; use **Setti
 - Four presets: Box 4-4-4-4, Sleep 4-7-8, Relax 4-0-6, Deep 5-5-5-5
 - "Remember frequent combos" option: every Start records custom four-duration combos (built-in presets are excluded), sorted by usage count (up to 8). Click a combo to apply it, remove one, or clear all. Data is stored locally in the browser
 - Cycle count (`0` = endless) and volume control
+- Four dark, non-solid themes: Space, Forest, Ocean, Taiji (Space by default); the choice is saved locally. Text uses purple-tinted tones that vary slightly per theme, never white
 - All three sound cues **enabled by default**: phase cues, voice announcements, and second ticks; each can be turned off individually
 - Chinese / English UI switch, with the choice saved locally in the browser
-- Central breathing orb that doubles as the start/pause button, with a large countdown; reset, fullscreen, and screen wake lock
+- Two-screen scroll-snap layout: title and settings first, then a centered breathing orb that doubles as the start/pause button with a large countdown
+- Reset, fullscreen, and screen wake lock
 - Shortcuts: `Space` start/pause, `R` reset, `F` fullscreen
 
 ### Sound
