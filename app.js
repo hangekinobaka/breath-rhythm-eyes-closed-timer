@@ -424,6 +424,55 @@
     osc.stop(now + duration + 0.02);
   }
 
+  var speechListenerAdded = false;
+  var pendingSpeech = null;
+
+  function speakText(text) {
+    if (!els.voice.checked || !('speechSynthesis' in window)) return;
+    var synth = window.speechSynthesis;
+
+    function doSpeak() {
+      try {
+        if (synth.speaking || synth.pending) synth.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = lang === 'zh' ? 'zh-CN' : 'en-US';
+        u.rate = 0.9;
+        u.pitch = 1;
+        u.volume = Math.max(0.01, (Number(els.volume.value) || 0) / 100);
+        var voices = synth.getVoices();
+        var prefix = lang === 'zh' ? 'zh' : 'en';
+        for (var i = 0; i < voices.length; i++) {
+          if ((voices[i].lang || '').toLowerCase().indexOf(prefix) === 0) {
+            u.voice = voices[i];
+            break;
+          }
+        }
+        synth.speak(u);
+      } catch (e) {}
+    }
+
+    if (synth.getVoices().length) { doSpeak(); return; }
+
+    pendingSpeech = text;
+    if (!speechListenerAdded) {
+      speechListenerAdded = true;
+      var onReady = function () {
+        if (!synth.getVoices().length) return;
+        var queued = pendingSpeech;
+        pendingSpeech = null;
+        speechListenerAdded = false;
+        if (queued) speakText(queued);
+      };
+      try { synth.addEventListener('voiceschanged', onReady); } catch (e) {}
+      setTimeout(function () {
+        if (!pendingSpeech) return;
+        var queued = pendingSpeech;
+        pendingSpeech = null;
+        doSpeak();
+      }, 600);
+    }
+  }
+
   function cuePhase(p) {
     if (els.sound.checked) {
       if (p.key === 'inhale') tone(392, 587, 0.45, 'sine', 0.26);
@@ -431,17 +480,7 @@
       else if (p.key === 'exhale') tone(587, 330, 0.55, 'sine', 0.24);
       else tone(220, 180, 0.26, 'sine', 0.14);
     }
-    if (els.voice.checked && 'speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.cancel();
-        var u = new SpeechSynthesisUtterance(t(p.labelKey));
-        u.lang = lang === 'zh' ? 'zh-CN' : 'en-US';
-        u.rate = 0.9;
-        u.pitch = 1;
-        u.volume = Math.max(0.01, (Number(els.volume.value) || 0) / 100);
-        window.speechSynthesis.speak(u);
-      } catch (e) {}
-    }
+    if (els.voice.checked) speakText(t(p.labelKey));
   }
 
   function playTick() { tone(880, 880, 0.05, 'sine', 0.07); }
@@ -713,6 +752,10 @@
       els.fullscreen.click();
     }
   });
+
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.getVoices(); } catch (e) {}
+  }
 
   loadFrequent();
   els.rememberFrequent.checked = rememberFrequent;
