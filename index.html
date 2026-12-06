@@ -3,385 +3,315 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#0b1326" />
+<meta name="theme-color" content="#06090c" />
 <title>呼吸节奏 · 闭眼计时器</title>
 <style>
   :root {
     color-scheme: dark;
-    --bg: #0b1326;
-    --card: rgba(255, 255, 255, 0.08);
-    --line: rgba(255, 255, 255, 0.2);
-    --text: #f3f7ff;
-    --muted: #b9c7e6;
-    --accent: #9cdcff;
-    --phase-color: #9cdcff;
-    --phase-glow: rgba(156, 220, 255, 0.5);
-    --scale: 0.62;
-    --opacity: 0.6;
+    --text: #eaf2f1;
+    --muted: #8b9ba3;
+    --line: rgba(255, 255, 255, 0.12);
+    --accent: #8fd4c7;
+    --phase-color: #8fd4c7;
+    --phase-glow: rgba(143, 212, 199, 0.22);
+    --scale: 0.78;
+    --opacity: 1;
+    --sans: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   }
 
   * { box-sizing: border-box; }
 
+  html, body { height: 100%; }
+
   body {
     margin: 0;
     min-height: 100vh;
-    padding: 64px 18px 40px;
-    display: flex;
-    justify-content: center;
-    font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
     color: var(--text);
-    background:
-      radial-gradient(circle at 18% 0%, #1b3a6b 0, transparent 45%),
-      radial-gradient(circle at 82% 100%, #223b60 0, transparent 45%),
-      var(--bg);
+    font-family: var(--sans);
+    background: radial-gradient(ellipse 70% 60% at 50% 38%, #101b1e 0%, #0a1014 52%, #06090c 100%);
+    overflow-x: hidden;
   }
 
-  .app { width: 100%; max-width: 760px; }
+  button, input, select { font-family: inherit; }
 
-  .lang-switch {
+  .app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 84px 18px 48px;
+  }
+
+  .topbar {
     position: fixed;
-    top: 18px;
-    right: 18px;
-    z-index: 10;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
     display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 6px 8px 6px 10px;
-    background: rgba(12, 22, 42, 0.82);
-    border: 1px solid rgba(255, 255, 255, 0.26);
-    border-radius: 999px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    justify-content: space-between;
+    padding: 0 22px;
+    z-index: 30;
   }
 
-  .lang-switch svg {
-    width: 17px;
-    height: 17px;
-    flex: none;
-    stroke: var(--accent);
-  }
+  .brand { font-size: 12px; letter-spacing: 0.22em; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 18px; }
 
+  .lang-switch { display: flex; align-items: center; gap: 6px; color: var(--muted); font-family: var(--mono); font-size: 11px; }
+  .lang-switch svg { width: 14px; height: 14px; flex: none; stroke: currentColor; }
   .lang-switch select {
-    min-width: 76px;
+    appearance: none;
+    -webkit-appearance: none;
     background: transparent;
     border: 0;
     outline: 0;
-    color: var(--text);
+    color: var(--muted);
     font-family: inherit;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 11px;
+    padding: 2px 14px 2px 2px;
     cursor: pointer;
   }
+  .lang-switch option { background: #10171b; color: var(--text); }
+  .lang-switch .caret { margin-left: -11px; pointer-events: none; font-size: 9px; }
 
-  .lang-switch option { background: #12203b; color: var(--text); }
-
-  header { text-align: center; margin: 0 0 20px; }
-
-  h1 {
-    margin: 0;
-    font-size: 28px;
-    font-weight: 650;
-    letter-spacing: 0.12em;
-  }
-
-  header p {
-    margin: 8px 0 0;
-    color: var(--muted);
-    font-size: 14px;
-  }
-
-  .card {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    padding: 18px;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
-  }
-
-  .settings { margin-bottom: 18px; }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-  }
-
-  .field label {
-    display: block;
-    font-size: 13px;
-    color: var(--muted);
-    margin-bottom: 6px;
-  }
-
-  .input-wrap {
-    display: flex;
-    align-items: center;
-    background: rgba(0, 0, 0, 0.32);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 0 10px;
-  }
-
-  .input-wrap:focus-within { border-color: var(--accent); }
-
-  .input-wrap input {
-    width: 100%;
-    min-width: 0;
+  .text-btn {
     background: transparent;
     border: 0;
-    outline: 0;
+    border-bottom: 1px solid transparent;
+    color: var(--muted);
+    padding: 2px 0;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+  .text-btn:hover:not(:disabled) { color: var(--text); border-bottom-color: var(--line); }
+  .text-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .stage-card { display: flex; flex-direction: column; align-items: center; }
+
+  .orb {
+    position: relative;
+    width: clamp(220px, 66vw, 330px);
+    height: clamp(220px, 66vw, 330px);
+    flex: none;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 55%, rgba(0, 0, 0, 0.28) 100%);
+    box-shadow: 0 0 100px var(--phase-glow), inset 0 0 60px rgba(255, 255, 255, 0.035);
     color: var(--text);
-    font-size: 22px;
-    font-weight: 650;
-    padding: 10px 0;
-    text-align: center;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transform: scale(var(--scale));
+    opacity: var(--opacity);
+    transition: transform 0.18s linear, box-shadow 0.4s ease, border-color 0.4s ease, opacity 0.3s ease;
+    will-change: transform;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .orb::before {
+    content: "";
+    position: absolute;
+    inset: -16px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .orb:focus-visible { outline: 2px solid var(--accent); outline-offset: 22px; }
+  .orb:active { filter: brightness(1.15); }
+
+  .orb-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .phase {
+    font-size: clamp(17px, 4.6vw, 22px);
+    letter-spacing: 0.36em;
+    text-indent: 0.36em;
+    color: var(--phase-color);
+    transition: color 0.4s ease;
+  }
+
+  .time {
+    font-family: var(--mono);
+    font-size: clamp(68px, 20vw, 104px);
+    font-weight: 200;
+    line-height: 1.06;
+    letter-spacing: -0.06em;
     font-variant-numeric: tabular-nums;
   }
 
-  .input-wrap span { color: var(--muted); font-size: 13px; }
-
-  .options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px 22px;
-    align-items: center;
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line);
-  }
-
-  .option {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
+  .phase-total {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
     color: var(--muted);
-    white-space: nowrap;
   }
 
-  .option input[type="number"] {
-    width: 62px;
-    background: rgba(0, 0, 0, 0.32);
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    color: var(--text);
-    padding: 7px 6px;
+  .status {
+    margin-top: 34px;
+    min-height: 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+  }
+
+  .actions { display: flex; gap: 26px; margin-top: 14px; }
+
+  .hint {
+    margin-top: 20px;
+    min-height: 16px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: rgba(139, 155, 163, 0.7);
     text-align: center;
-    outline: 0;
   }
 
-  .option input[type="number"]:focus { border-color: var(--accent); }
-
-  input[type="range"] { width: 96px; accent-color: var(--accent); }
-  input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
-
-  .option select {
-    background: rgba(0, 0, 0, 0.32);
+  .settings {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 25;
+    width: min(560px, calc(100vw - 28px));
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+    padding: 22px;
     border: 1px solid var(--line);
-    border-radius: 9px;
-    color: var(--text);
-    padding: 7px 8px;
-    font-family: inherit;
-    font-size: 12px;
-    outline: 0;
-    cursor: pointer;
-  }
-
-  .option select:focus { border-color: var(--accent); }
-
-  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-
-  .chip {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid var(--line);
-    color: var(--text);
-    border-radius: 999px;
-    padding: 6px 12px;
-    font-size: 12px;
-    cursor: pointer;
-    transition: background 0.2s, border-color 0.2s;
-  }
-
-  .chip:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); border-color: var(--accent); }
-  .chip:disabled { opacity: 0.4; cursor: not-allowed; }
-
-  #presetsGroup .chip {
-    background: linear-gradient(135deg, rgba(156, 220, 255, 0.2), rgba(143, 155, 255, 0.16));
-    border-color: rgba(156, 220, 255, 0.32);
-    color: #eaf3ff;
-  }
-
-  #presetsGroup .chip:hover:not(:disabled) {
-    background: linear-gradient(135deg, rgba(156, 220, 255, 0.3), rgba(143, 155, 255, 0.24));
-    border-color: var(--accent);
+    border-radius: 14px;
+    background: rgba(12, 18, 22, 0.96);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
   }
 
   [hidden] { display: none !important; }
 
-  .frequent { margin-top: 8px; }
+  .section-label { margin: 0 0 16px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; color: var(--muted); }
 
-  .frequent-chip { display: inline-flex; align-items: center; gap: 8px; }
-
-  .chip-remove {
-    margin-left: 2px;
-    color: var(--muted);
-    font-size: 15px;
-    line-height: 1;
-    cursor: pointer;
-  }
-
-  .chip-remove:hover { color: #fca5a5; }
-
-  .chip.clear { background: transparent; color: var(--muted); }
-
-  .stage-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 26px 18px 22px;
-  }
-
-  .stage {
-    position: relative;
-    width: 300px;
-    height: 300px;
-    max-width: 82vw;
-    max-height: 82vw;
-  }
-
-  .stage svg {
-    position: absolute;
-    inset: 0;
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .field label { display: block; margin-bottom: 5px; font-size: 11px; color: var(--muted); letter-spacing: 0.08em; }
+  .input-wrap { display: flex; align-items: baseline; gap: 3px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .input-wrap:focus-within { border-color: var(--accent); }
+  .input-wrap input {
     width: 100%;
-    height: 100%;
-    transform: rotate(-90deg);
-  }
-
-  .track { fill: none; stroke: rgba(255, 255, 255, 0.15); stroke-width: 8; }
-  .progress { fill: none; stroke: var(--phase-color); stroke-width: 8; stroke-linecap: round; transition: stroke 0.3s ease; }
-
-  .orb {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 190px;
-    height: 190px;
-    margin-left: -95px;
-    margin-top: -95px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.9), var(--phase-color) 48%, rgba(0, 0, 0, 0.12) 100%);
-    box-shadow: 0 0 70px var(--phase-glow), inset 0 -12px 30px rgba(0, 0, 0, 0.16);
-    transform: scale(var(--scale));
-    opacity: var(--opacity);
-    will-change: transform, opacity;
-  }
-
-  .stage-text {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
-  }
-
-  .phase {
-    font-size: 26px;
-    font-weight: 700;
-    letter-spacing: 0.22em;
-    padding-left: 0.22em;
-  }
-
-  .time {
-    font-size: 66px;
-    font-weight: 300;
-    line-height: 1.12;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 24px;
+    font-weight: 400;
     font-variant-numeric: tabular-nums;
   }
+  .input-wrap span { font-family: var(--mono); font-size: 10px; color: var(--muted); }
 
-  .phase-total { font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
-
-  .status {
-    margin-top: 14px;
-    min-height: 18px;
+  .presets { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 16px; }
+  .chip {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px dashed transparent;
     color: var(--muted);
-    font-size: 13px;
+    padding: 1px 0 2px;
+    font-size: 11px;
+    cursor: pointer;
   }
+  .chip:hover:not(:disabled) { color: var(--accent); border-bottom-color: var(--accent); }
+  .chip:disabled { opacity: 0.4; cursor: not-allowed; }
+  #presetsGroup .chip { color: var(--text); }
+  .frequent { margin-top: 10px; }
+  .frequent-chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10px; }
+  .chip-remove { font-size: 13px; line-height: 1; color: var(--muted); cursor: pointer; }
+  .chip-remove:hover { color: #e6a898; }
+  .chip.clear { font-size: 10px; }
 
-  .message { min-height: 18px; margin-top: 8px; color: #fca5a5; font-size: 13px; text-align: center; }
-
-  .controls {
+  .options {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-    justify-content: center;
+    gap: 10px 18px;
+    align-items: center;
     margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
   }
-
-  button {
-    border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.12);
+  .option { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .option input[type="number"] {
+    width: 40px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line);
     color: var(--text);
-    border-radius: 14px;
-    padding: 12px 26px;
-    font-size: 15px;
+    font-family: var(--mono);
+    font-size: 11px;
+    text-align: center;
+    outline: 0;
+    padding: 2px;
+  }
+  .option input[type="number"]:focus { border-color: var(--accent); }
+  input[type="range"] { width: 78px; accent-color: var(--accent); }
+  input[type="checkbox"] { width: 14px; height: 14px; accent-color: var(--accent); cursor: pointer; }
+  .option select {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
     font-family: inherit;
+    font-size: 11px;
+    padding: 2px 4px;
+    outline: 0;
     cursor: pointer;
-    transition: transform 0.12s ease, background 0.2s ease;
   }
-
-  button:hover:not(:disabled) { transform: translateY(-1px); background: rgba(255, 255, 255, 0.2); }
-  button:active:not(:disabled) { transform: translateY(0); }
-  button:disabled { opacity: 0.4; cursor: not-allowed; }
-
-  button.primary {
-    background: linear-gradient(135deg, #9cdcff, #8f9bff);
-    color: #07111f;
-    border-color: transparent;
-    font-weight: 750;
-    min-width: 120px;
-  }
-
-  button.primary:hover:not(:disabled) { background: linear-gradient(135deg, #9ee0ff, #9aa5ff); }
-
-  .hint { text-align: center; color: var(--muted); font-size: 12px; margin-top: 16px; line-height: 1.6; }
+  .message { min-height: 14px; margin: 12px 0 0; color: #e6a898; font-size: 11px; text-align: center; }
 
   @media (max-width: 520px) {
-    body { padding: 58px 12px 32px; }
-    .lang-switch { top: 12px; right: 12px; }
+    .app { padding: 76px 12px 32px; }
+    .topbar { padding: 0 14px; }
+    .brand { font-size: 10px; letter-spacing: 0.14em; }
+    .top-actions { gap: 12px; }
+    .orb { width: min(74vw, 280px); height: min(74vw, 280px); }
+    .orb::before { inset: -10px; }
     .grid { grid-template-columns: repeat(2, 1fr); }
-    .stage { width: 260px; height: 260px; }
-    .orb { width: 164px; height: 164px; margin-left: -82px; margin-top: -82px; }
-    .time { font-size: 56px; }
-    button { padding: 11px 18px; }
+    .settings { top: 60px; max-height: calc(100vh - 90px); padding: 18px; }
+    .status { margin-top: 26px; }
   }
 </style>
 </head>
 <body>
-<div class="lang-switch">
-  <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-    <circle cx="12" cy="12" r="9"></circle>
-    <path d="M3 12h18"></path>
-    <path d="M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9S9.6 5.5 12 3z"></path>
-  </svg>
-  <select id="lang" aria-label="Language">
-    <option value="zh">中文</option>
-    <option value="en">English</option>
-  </select>
+<div class="topbar">
+  <div class="brand" data-i18n="appTitle">呼吸节奏</div>
+  <div class="top-actions">
+    <div class="lang-switch">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M3 12h18"></path>
+        <path d="M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9S9.6 5.5 12 3z"></path>
+      </svg>
+      <select id="lang" aria-label="Language">
+        <option value="zh">中文</option>
+        <option value="en">English</option>
+      </select>
+      <span class="caret" aria-hidden="true">▾</span>
+    </div>
+    <button id="settingsToggle" class="text-btn" type="button">设置</button>
+  </div>
 </div>
 
-<div class="app">
-  <header>
-    <h1 data-i18n="appTitle">呼吸节奏</h1>
-    <p data-i18n="subtitle">设置四段时长，戴上耳机或外放，闭眼跟着声音呼吸</p>
-  </header>
-
-  <section class="card settings" id="settingsSection" aria-label="Timing settings">
+<main class="app">
+  <section class="settings" id="settingsSection" aria-label="Timing settings" hidden>
+    <div class="section-label" data-i18n="timingLabel">节拍设置 / TIMING</div>
     <div class="grid">
       <div class="field">
         <label for="inhale" data-i18n="inhale">吸气</label>
@@ -421,28 +351,22 @@
     <div id="message" class="message" role="status" aria-live="polite"></div>
   </section>
 
-  <section class="card stage-card" id="stageSection" aria-label="Breathing timer">
-    <div id="stage" class="stage">
-      <svg viewBox="0 0 300 300" aria-hidden="true">
-        <circle class="track" cx="150" cy="150" r="140"></circle>
-        <circle id="progress" class="progress" cx="150" cy="150" r="140"></circle>
-      </svg>
-      <div class="orb"></div>
-      <div class="stage-text">
-        <div id="phase" class="phase" aria-live="polite" data-i18n="ready">准备</div>
-        <div id="time" class="time">--</div>
-        <div id="total" class="phase-total" data-i18n="idleHint">设置时长后点击开始</div>
-      </div>
-    </div>
+  <section class="stage-card" id="stageSection" aria-label="Breathing timer">
+    <button id="start" class="orb" type="button" aria-label="开始">
+      <span class="orb-content">
+        <span id="phase" class="phase" aria-live="polite" data-i18n="ready">准备</span>
+        <span id="time" class="time">--</span>
+        <span id="total" class="phase-total" data-i18n="idleHint">闭眼 · 跟随呼吸</span>
+      </span>
+    </button>
     <div id="status" class="status"></div>
-    <div class="controls">
-      <button id="start" type="button" class="primary">开始</button>
-      <button id="reset" type="button" disabled data-i18n="resetBtn">重置</button>
-      <button id="fullscreen" type="button" data-i18n="fullscreen">全屏</button>
+    <div class="actions">
+      <button id="reset" class="text-btn" type="button" disabled data-i18n="resetBtn">重置</button>
+      <button id="fullscreen" class="text-btn" type="button" data-i18n="fullscreen">全屏</button>
     </div>
-    <div class="hint"><span data-i18n="hintKeys">空格 开始 / 暂停 · R 重置 · F 全屏</span><br /><span data-i18n="hintSound">运行中也可改时长，当前阶段会重新计时 · 声音在点击「开始」后启用</span></div>
+    <div id="actionLabel" class="hint">点击球体开始</div>
   </section>
-</div>
+</main>
 
 <script>
 (function () {
@@ -455,7 +379,8 @@
     cycles: $('cycles'), volume: $('volume'), sound: $('sound'), voice: $('voice'), tick: $('tick'),
     lang: $('lang'), settingsSection: $('settingsSection'), presetsGroup: $('presetsGroup'), stageSection: $('stageSection'),
     frequentGroup: $('frequentGroup'), rememberFrequent: $('rememberFrequent'),
-    stage: $('stage'), progress: $('progress'), phase: $('phase'), time: $('time'),
+    settingsToggle: $('settingsToggle'), actionLabel: $('actionLabel'),
+    phase: $('phase'), time: $('time'),
     total: $('total'), status: $('status'), message: $('message'),
     start: $('start'), reset: $('reset'), fullscreen: $('fullscreen'),
     presets: document.querySelectorAll('[data-preset]')
@@ -463,8 +388,9 @@
 
   var STRINGS = {
     zh: {
-      appTitle: '呼吸节奏 · 闭眼计时器',
+      appTitle: '呼吸节奏',
       subtitle: '设置四段时长，戴上耳机或外放，闭眼跟着声音呼吸',
+      settingsBtn: '设置', hideSettings: '收起', tapStart: '点击球体开始', tapPause: '点击球体暂停', tapResume: '点击球体继续', tapAgain: '点击球体再来一次',
       inhale: '吸气', hold: '憋气', exhale: '呼气', rest: '停住', seconds: '秒',
       presetBox: '箱式 4-4-4-4', presetSleep: '安睡 4-7-8',
       presetRelax: '放松 4-0-6', presetDeep: '深长 5-5-5-5',
@@ -472,7 +398,7 @@
       removeFrequent: '移除该搭配', clearFrequent: '清空常用',
       languageLabel: '语言', cyclesLabel: '循环', cyclesUnit: '轮（0 = 无限）', volumeLabel: '音量',
       soundLabel: '阶段提示音', voiceLabel: '语音播报', tickLabel: '每秒轻响',
-      ready: '准备', setDurations: '请至少设置一个大于 0 秒的阶段', idleHint: '设置时长后点击开始',
+      ready: '准备', setDurations: '请至少设置一个大于 0 秒的阶段', idleHint: '闭眼 · 跟随呼吸',
       phaseTotal: '本阶段 {n} 秒',
       statusEndless: '第 {n} 轮 · 无限循环', statusTarget: '第 {n} / {total} 轮', statusFinished: '已完成 {n} 轮',
       updated: '时长已更新，当前阶段已重新计时',
@@ -483,8 +409,9 @@
       settingsAria: '计时设置', presetsAria: '预设时长', stageAria: '呼吸计时显示'
     },
     en: {
-      appTitle: 'Breath Rhythm · Eyes-Closed Timer',
+      appTitle: 'Breath Rhythm',
       subtitle: 'Set four durations, put on headphones or use speakers, and follow the sounds with your eyes closed',
+      settingsBtn: 'Settings', hideSettings: 'Close', tapStart: 'Tap the orb to start', tapPause: 'Tap the orb to pause', tapResume: 'Tap the orb to resume', tapAgain: 'Tap the orb to go again',
       inhale: 'Inhale', hold: 'Hold', exhale: 'Exhale', rest: 'Rest', seconds: 's',
       presetBox: 'Box 4-4-4-4', presetSleep: 'Sleep 4-7-8',
       presetRelax: 'Relax 4-0-6', presetDeep: 'Deep 5-5-5-5',
@@ -492,7 +419,7 @@
       removeFrequent: 'Remove this combo', clearFrequent: 'Clear all',
       languageLabel: 'Language', cyclesLabel: 'Cycles', cyclesUnit: 'rounds (0 = endless)', volumeLabel: 'Volume',
       soundLabel: 'Phase cues', voiceLabel: 'Voice cues', tickLabel: 'Second ticks',
-      ready: 'Ready', setDurations: 'Set at least one duration greater than 0', idleHint: 'Set durations, then press Start',
+      ready: 'Ready', setDurations: 'Set at least one duration greater than 0', idleHint: 'Eyes closed · follow the breath',
       phaseTotal: 'Phase {n} s',
       statusEndless: 'Cycle {n} · endless', statusTarget: 'Cycle {n} / {total}', statusFinished: 'Completed {n} cycles',
       updated: 'Timing updated — current phase restarted',
@@ -550,21 +477,18 @@
     els.lang.value = lang;
     els.lang.setAttribute('aria-label', t('languageLabel'));
     els.fullscreen.textContent = t(document.fullscreenElement ? 'exitFullscreen' : 'fullscreen');
+    els.settingsToggle.textContent = t(els.settingsSection.hidden ? 'settingsBtn' : 'hideSettings');
     renderFrequent();
     render();
     setControls();
   }
 
   var META = {
-    inhale: { labelKey: 'inhale', color: '#9cdcff' },
-    hold:   { labelKey: 'hold', color: '#7df0c0' },
-    exhale: { labelKey: 'exhale', color: '#ffb3bd' },
-    rest:   { labelKey: 'rest', color: '#d0c3ff' }
+    inhale: { labelKey: 'inhale', color: '#8fd4c7' },
+    hold:   { labelKey: 'hold', color: '#c3b3e6' },
+    exhale: { labelKey: 'exhale', color: '#e6a898' },
+    rest:   { labelKey: 'rest', color: '#8fa9c9' }
   };
-
-  var CIRCUMFERENCE = 2 * Math.PI * 140;
-  els.progress.style.strokeDasharray = String(CIRCUMFERENCE);
-  els.progress.style.strokeDashoffset = String(CIRCUMFERENCE);
 
   var activePhases = [];
   var phaseIndex = 0;
@@ -705,28 +629,26 @@
       els.time.textContent = '--';
       els.total.textContent = t('setDurations');
       els.status.textContent = '';
-      els.stage.style.setProperty('--scale', '0.62');
-      els.stage.style.setProperty('--opacity', '0.6');
-      els.stage.style.setProperty('--phase-color', '#9cdcff');
-      els.stage.style.setProperty('--phase-glow', 'rgba(156,220,255,0.35)');
-      els.progress.style.strokeDashoffset = String(CIRCUMFERENCE);
+      els.stageSection.style.setProperty('--scale', '0.78');
+      els.stageSection.style.setProperty('--opacity', '1');
+      els.stageSection.style.setProperty('--phase-color', '#8fd4c7');
+      els.stageSection.style.setProperty('--phase-glow', 'rgba(143,212,199,0.22)');
       return;
     }
 
     var p = activePhases[phaseIndex];
     var progress = Math.min(1, Math.max(0, 1 - phaseRemaining / p.duration));
-    var scale = p.key === 'inhale' ? 0.62 + 0.38 * progress
-              : p.key === 'exhale' ? 1 - 0.38 * progress
-              : p.key === 'hold' ? 1 : 0.62;
+    var scale = p.key === 'inhale' ? 0.78 + 0.22 * progress
+              : p.key === 'exhale' ? 1 - 0.22 * progress
+              : p.key === 'hold' ? 1 : 0.78;
 
     els.phase.textContent = t(p.labelKey);
     els.time.textContent = String(Math.max(0, Math.ceil(phaseRemaining / 1000))).padStart(2, '0');
     els.total.textContent = t('phaseTotal', { n: p.duration / 1000 });
-    els.progress.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - progress));
-    els.stage.style.setProperty('--scale', scale.toFixed(3));
-    els.stage.style.setProperty('--opacity', p.key === 'rest' ? '0.72' : '1');
-    els.stage.style.setProperty('--phase-color', p.color);
-    els.stage.style.setProperty('--phase-glow', hexToRgba(p.color, 0.45));
+    els.stageSection.style.setProperty('--scale', scale.toFixed(3));
+    els.stageSection.style.setProperty('--opacity', p.key === 'rest' ? '0.82' : '1');
+    els.stageSection.style.setProperty('--phase-color', p.color);
+    els.stageSection.style.setProperty('--phase-glow', hexToRgba(p.color, 0.26));
 
     var target = Number(els.cycles.value) || 0;
     if (state === 'finished') {
@@ -739,9 +661,13 @@
   }
 
   function setControls() {
-    els.start.textContent = t(state === 'running' ? 'pause'
-                            : state === 'paused' ? 'resume'
-                            : state === 'finished' ? 'again' : 'start');
+    var action = state === 'running' ? 'pause'
+               : state === 'paused' ? 'resume'
+               : state === 'finished' ? 'again' : 'start';
+    els.start.setAttribute('aria-label', t(action));
+    els.actionLabel.textContent = t(state === 'running' ? 'tapPause'
+                                  : state === 'paused' ? 'tapResume'
+                                  : state === 'finished' ? 'tapAgain' : 'tapStart');
     els.reset.disabled = state === 'idle';
   }
 
@@ -996,6 +922,12 @@
   els.start.addEventListener('click', startSession);
   els.reset.addEventListener('click', resetSession);
 
+  els.settingsToggle.addEventListener('click', function () {
+    var open = els.settingsSection.hidden;
+    els.settingsSection.hidden = !open;
+    els.settingsToggle.textContent = t(open ? 'hideSettings' : 'settingsBtn');
+  });
+
   ['inhale', 'hold', 'exhale', 'rest', 'cycles'].forEach(function (id) {
     els[id].addEventListener('input', applySettingsChange);
   });
@@ -1081,6 +1013,11 @@
   });
 
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !els.settingsSection.hidden) {
+      els.settingsSection.hidden = true;
+      els.settingsToggle.textContent = t('settingsBtn');
+      return;
+    }
     var tag = (e.target.tagName || '').toLowerCase();
     if (['input', 'textarea', 'select'].indexOf(tag) !== -1) return;
     if (e.code === 'Space') {

@@ -4,11 +4,11 @@
 
 ### 关于
 
-我因为需要一个好用的呼吸计时器，找了一圈发现网上没有顺手的，就干脆用 **Vibe coding** 做了一个；顺便也练了练 Vibe coding。它是一个单文件网页应用，无需安装依赖、无需联网。
+我因为需要一个好用的呼吸计时器，找了一圈发现网上没有顺手的，就干脆用 **Vibe coding** 做了一个；顺便也练了练 Vibe coding。它是一个单文件网页应用，无需安装依赖、无需联网。界面是为睡前场景设计的暗色极简风格：屏幕中央只有一颗会随呼吸起伏的球体，点按球体即可开始 / 暂停；设置收在右上角，不依赖任何外部图片或字体。
 
 ### 使用
 
-直接用浏览器打开 `index.html` 即可。点击「开始」后计时器启动；浏览器要求先有一次用户操作才允许发声。
+直接用浏览器打开 `index.html` 即可。点击中央球体开始 / 暂停，右上角「设置」可调整时长等参数；浏览器要求先有一次用户操作才允许发声。
 
 ### 功能
 
@@ -18,7 +18,7 @@
 - 循环轮数（`0` = 无限）、音量调节
 - 三种声音提示**默认全部开启**：阶段提示音、语音播报、每秒轻响，可分别关闭
 - 中文 / English 语言切换，选择会保存在浏览器本地
-- 呼吸光环与倒计时、暂停 / 继续 / 重置、全屏、屏幕常亮
+- 中央呼吸球体（兼开始 / 暂停按钮）+ 超大倒计时；重置、全屏、屏幕常亮
 - 快捷键：`空格` 开始 / 暂停，`R` 重置，`F` 全屏
 
 ### 声音说明
@@ -34,11 +34,11 @@
 
 ### About
 
-I needed a good breathing timer, but couldn't find one online that felt right, so I built one with **vibe coding** — and practiced vibe coding along the way. It is a single-file web app with no dependencies and no network required.
+I needed a good breathing timer, but couldn't find one online that felt right, so I built one with **vibe coding** — and practiced vibe coding along the way. It is a single-file web app with no dependencies and no network required. The dark, minimal interface is made for bedtime: a single breathing orb sits in the center and doubles as the start/pause button, while settings stay tucked away in the top-right corner. No external images or fonts.
 
 ### Usage
 
-Open `index.html` directly in a browser. Press **Start** to begin; browsers require a user interaction before audio can play.
+Open `index.html` directly in a browser. Tap the orb to start/pause; use **Settings** in the top-right to adjust durations. Browsers require a user interaction before audio can play.
 
 ### Features
 
@@ -48,7 +48,7 @@ Open `index.html` directly in a browser. Press **Start** to begin; browsers requ
 - Cycle count (`0` = endless) and volume control
 - All three sound cues **enabled by default**: phase cues, voice announcements, and second ticks; each can be turned off individually
 - Chinese / English UI switch, with the choice saved locally in the browser
-- Breathing orb and countdown; pause / resume / reset, fullscreen, and screen wake lock
+- Central breathing orb that doubles as the start/pause button, with a large countdown; reset, fullscreen, and screen wake lock
 - Shortcuts: `Space` start/pause, `R` reset, `F` fullscreen
 
 ### Sound
