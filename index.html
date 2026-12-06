@@ -10,9 +10,12 @@
     color-scheme: dark;
     --line: rgba(216, 198, 240, 0.13);
     --phase-color: #c7b3ec;
-    --phase-glow: rgba(199, 179, 236, 0.2);
-    --scale: 0.78;
+    --phase-glow: rgba(199, 179, 236, 0.04);
+    --gas-color: #6f5aa8;
+    --scale: 0.3;
+    --ring-scale: 0.9;
     --opacity: 1;
+    --fill: 0;
     --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
     --sans: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
     --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -26,9 +29,10 @@
   }
 
   body {
-    --text: #d8c9e4;
-    --muted: #a99cb8;
-    --accent: #c6aede;
+    --text: #dbe8dd;
+    --muted: #a8bdae;
+    --accent: #b5d8bf;
+    --gas-color: #3f6b4e;
     --panel: rgba(36, 32, 48, 0.82);
     --bg-image:
       radial-gradient(ellipse 60% 50% at 18% 8%, rgba(96, 134, 108, 0.26), transparent 70%),
@@ -53,6 +57,7 @@
     --text: #d9c9f0;
     --muted: #a99ac2;
     --accent: #c3a9e8;
+    --gas-color: #6f5aa8;
     --panel: rgba(38, 32, 56, 0.82);
     --bg-image:
       radial-gradient(circle at 30px 40px, rgba(230, 228, 245, 0.16) 0 1px, transparent 1.4px),
@@ -65,9 +70,10 @@
   }
 
   body[data-theme="ocean"] {
-    --text: #cdd0f0;
-    --muted: #9da3c6;
-    --accent: #b2b4ee;
+    --text: #d6e6f2;
+    --muted: #a2b8cb;
+    --accent: #a9cfe8;
+    --gas-color: #3d5f82;
     --panel: rgba(30, 34, 54, 0.82);
     --bg-image:
       radial-gradient(ellipse 70% 50% at 20% 0%, rgba(72, 112, 140, 0.28), transparent 70%),
@@ -76,14 +82,15 @@
   }
 
   body[data-theme="taiji"] {
-    --text: #ddd0e6;
-    --muted: #b0a2bd;
-    --accent: #cbb0e0;
+    --text: #dcdcdc;
+    --muted: #a6a6a6;
+    --accent: #c4c4c4;
+    --gas-color: #4a4a4a;
     --panel: rgba(40, 34, 48, 0.82);
     --bg-image:
-      radial-gradient(circle at 78% 22%, rgba(226, 224, 216, 0.1) 0 12%, transparent 32%),
-      radial-gradient(circle at 22% 78%, rgba(10, 12, 14, 0.55) 0 14%, transparent 34%),
-      conic-gradient(from 210deg at 50% 42%, rgba(232, 230, 222, 0.06), transparent 25%, rgba(232, 230, 222, 0.05) 50%, transparent 75%, rgba(232, 230, 222, 0.06)),
+      radial-gradient(circle at 78% 22%, rgba(230, 230, 230, 0.1) 0 12%, transparent 32%),
+      radial-gradient(circle at 22% 78%, rgba(10, 10, 10, 0.55) 0 14%, transparent 34%),
+      conic-gradient(from 210deg at 50% 42%, rgba(230, 230, 230, 0.06), transparent 25%, rgba(230, 230, 230, 0.05) 50%, transparent 75%, rgba(230, 230, 230, 0.06)),
       radial-gradient(ellipse 80% 65% at 50% 32%, #1e1f1d 0%, #141513 48%, #0c0d0c 100%);
   }
 
@@ -273,33 +280,54 @@
     width: clamp(240px, 70vw, 360px);
     height: clamp(240px, 70vw, 360px);
     flex: none;
-    border: 1px solid rgba(214, 198, 240, 0.16);
-    border-radius: 50%;
-    background: radial-gradient(circle at 50% 42%, rgba(222, 204, 250, 0.08), rgba(222, 204, 250, 0.015) 55%, rgba(0, 0, 0, 0.16) 100%);
-    box-shadow: 0 0 90px var(--phase-glow), inset 0 0 60px rgba(222, 204, 250, 0.03);
+    border: 0;
+    background: transparent;
+    box-shadow: none;
     color: var(--text);
     padding: 0;
     display: grid;
     place-items: center;
     cursor: pointer;
-    transform: scale(var(--scale));
-    opacity: var(--opacity);
-    transition: transform 0.18s linear, box-shadow 0.4s ease, border-color 0.4s ease, opacity 0.3s ease;
-    will-change: transform;
     -webkit-tap-highlight-color: transparent;
   }
-  .orb::before {
+  .orb-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(214, 198, 240, 0.16);
+    background: radial-gradient(circle at 50% 42%, rgba(222, 204, 250, 0.08), rgba(222, 204, 250, 0.015) 55%, rgba(0, 0, 0, 0.16) 100%);
+    box-shadow: 0 0 60px var(--phase-glow), inset 0 0 60px rgba(222, 204, 250, 0.03);
+    transform: scale(var(--ring-scale));
+    transition: transform 0.12s linear, box-shadow 0.3s ease;
+    pointer-events: none;
+  }
+  .orb-ring::before {
     content: "";
     position: absolute;
     inset: -16px;
     border: 1px solid rgba(214, 198, 240, 0.055);
     border-radius: 50%;
+  }
+  .orb-visual {
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 38% 36%, var(--gas-color) 0%, transparent 62%),
+      radial-gradient(circle at 64% 60%, var(--gas-color) 0%, transparent 66%),
+      radial-gradient(circle at 50% 50%, var(--gas-color) 0%, var(--gas-color) 38%, transparent 100%);
+    box-shadow: 0 0 36px var(--phase-glow);
+    filter: blur(8px);
+    transform: scale(var(--scale));
+    opacity: var(--fill);
+    transition: transform 0.12s linear, opacity 0.12s linear;
     pointer-events: none;
+    will-change: transform, opacity;
   }
   .orb:focus-visible { outline: 2px solid var(--accent); outline-offset: 22px; }
   .orb:active { filter: brightness(1.15); }
 
-  .orb-content { display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; user-select: none; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+  .orb-content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; user-select: none; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
   .phase {
     font-size: clamp(22px, 6vw, 30px);
     font-weight: 600;
@@ -434,6 +462,8 @@
   <section class="timer" id="stageSection" aria-label="Breathing timer">
     <div class="stage-card">
       <button id="start" class="orb" type="button" aria-label="开始">
+        <span class="orb-ring" aria-hidden="true"></span>
+        <span class="orb-visual" aria-hidden="true"></span>
         <span class="orb-content">
           <span id="phase" class="phase" aria-live="polite" data-i18n="ready">准备</span>
           <span id="time" class="time">--</span>
@@ -523,17 +553,30 @@
 
   var THEME_KEY = 'breath-theme';
   var THEMES = ['space', 'forest', 'ocean', 'taiji'];
+  var THEME_PHASES = {
+    space:  { inhale: '#c7b3ec', hold: '#e2b8d6', exhale: '#b6c4ef', rest: '#cbbde3' },
+    forest: { inhale: '#b8dcbf', hold: '#d2e0b6', exhale: '#a8d5d0', rest: '#c3d3c0' },
+    ocean:  { inhale: '#b6d8f0', hold: '#c4c6ef', exhale: '#a8d6ea', rest: '#bccfe4' },
+    taiji:  { inhale: '#d8d8d8', hold: '#c8c8c8', exhale: '#e0e0e0', rest: '#bcbcbc' }
+  };
   var theme = 'space';
+  var phaseColors = THEME_PHASES[theme];
   try {
     var savedTheme = localStorage.getItem(THEME_KEY);
     if (THEMES.indexOf(savedTheme) !== -1) theme = savedTheme;
   } catch (e) {}
+  phaseColors = THEME_PHASES[theme];
 
   function applyTheme() {
     document.body.setAttribute('data-theme', theme);
+    phaseColors = THEME_PHASES[theme];
     Array.prototype.forEach.call(els.themeOptions.children, function (btn) {
       btn.classList.toggle('active', btn.getAttribute('data-theme-value') === theme);
     });
+    if (activePhases.length) {
+      activePhases.forEach(function (p) { p.color = phaseColors[p.key]; });
+      render();
+    }
   }
 
   var FREQUENT_KEY = 'breath-frequent-presets';
@@ -582,10 +625,10 @@
   }
 
   var META = {
-    inhale: { labelKey: 'inhale', color: '#c7b3ec' },
-    hold:   { labelKey: 'hold', color: '#e2b8d6' },
-    exhale: { labelKey: 'exhale', color: '#b6c4ef' },
-    rest:   { labelKey: 'rest', color: '#cbbde3' }
+    inhale: { labelKey: 'inhale' },
+    hold:   { labelKey: 'hold' },
+    exhale: { labelKey: 'exhale' },
+    rest:   { labelKey: 'rest' }
   };
 
   var activePhases = [];
@@ -626,7 +669,7 @@
         return {
           key: item[0],
           labelKey: META[item[0]].labelKey,
-          color: META[item[0]].color,
+          color: phaseColors[item[0]],
           duration: (Number(item[1]) || 0) * 1000
         };
       });
@@ -727,26 +770,50 @@
       els.time.textContent = '--';
       els.total.textContent = t('setDurations');
       els.status.textContent = '';
-      els.stageSection.style.setProperty('--scale', '0.78');
+      els.stageSection.style.setProperty('--scale', '0.3');
+      els.stageSection.style.setProperty('--ring-scale', '0.9');
       els.stageSection.style.setProperty('--opacity', '1');
-      els.stageSection.style.setProperty('--phase-color', '#c7b3ec');
-      els.stageSection.style.setProperty('--phase-glow', 'rgba(199,179,236,0.2)');
+      els.stageSection.style.setProperty('--fill', '0');
+      els.stageSection.style.setProperty('--phase-color', phaseColors.inhale);
+      els.stageSection.style.setProperty('--phase-glow', hexToRgba(phaseColors.inhale, 0.04));
       return;
     }
 
     var p = activePhases[phaseIndex];
     var progress = Math.min(1, Math.max(0, 1 - phaseRemaining / p.duration));
-    var scale = p.key === 'inhale' ? 0.78 + 0.22 * progress
-              : p.key === 'exhale' ? 1 - 0.22 * progress
-              : p.key === 'hold' ? 1 : 0.78;
+    var eased = progress * progress * (3 - 2 * progress);
+    var scale, fill, glow, ringScale;
+    if (p.key === 'inhale') {
+      scale = 0.3 + 0.74 * eased;
+      fill = 0.9 * eased;
+      glow = 0.04 + 0.12 * eased;
+      ringScale = 0.9 + 0.15 * eased;
+    } else if (p.key === 'exhale') {
+      scale = 1.04 - 0.74 * eased;
+      fill = 0.9 * (1 - eased);
+      glow = 0.16 - 0.12 * eased;
+      ringScale = 1.05 - 0.15 * eased;
+    } else if (p.key === 'hold') {
+      scale = 1.04;
+      fill = 0.9;
+      glow = 0.16;
+      ringScale = 1.05;
+    } else {
+      scale = 0.3;
+      fill = 0;
+      glow = 0.04;
+      ringScale = 0.9;
+    }
 
     els.phase.textContent = t(p.labelKey);
     els.time.textContent = String(Math.max(0, Math.ceil(phaseRemaining / 1000))).padStart(2, '0');
     els.total.textContent = t('phaseTotal', { n: p.duration / 1000 });
     els.stageSection.style.setProperty('--scale', scale.toFixed(3));
-    els.stageSection.style.setProperty('--opacity', p.key === 'rest' ? '0.82' : '1');
+    els.stageSection.style.setProperty('--ring-scale', ringScale.toFixed(3));
+    els.stageSection.style.setProperty('--opacity', '1');
+    els.stageSection.style.setProperty('--fill', fill.toFixed(3));
     els.stageSection.style.setProperty('--phase-color', p.color);
-    els.stageSection.style.setProperty('--phase-glow', hexToRgba(p.color, 0.2));
+    els.stageSection.style.setProperty('--phase-glow', hexToRgba(p.color, glow.toFixed(3)));
 
     var target = Number(els.cycles.value) || 0;
     if (state === 'finished') {

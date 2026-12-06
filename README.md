@@ -16,7 +16,7 @@
 - 四种预设：箱式 4-4-4-4、安睡 4-7-8、放松 4-0-6、深长 5-5-5-5
 - 「记住常用搭配」选项：每次开始计时自动记录用户自定义的秒数组合（内置预设不记录），按使用次数排序展示（最多 8 个），点击即可套用，可单项删除或清空；记录保存在浏览器本地
 - 循环轮数（`0` = 无限）、音量调节
-- 四套深色渐变主题：太空、森林、海洋、太极，默认太空；主题选择保存在浏览器本地。文字统一使用紫色系（各主题略有差异），不用白色系
+- 四套深色渐变主题：太空（紫）、森林（绿）、海洋（蓝）、太极（黑白灰），默认太空；主题选择保存在浏览器本地。文字、气体和阶段色都随主题主色调变化，不用纯白
 - 三种声音提示**默认全部开启**：阶段提示音、语音播报、每秒轻响，可分别关闭
 - 中文 / English 语言切换，选择会保存在浏览器本地
 - 两屏滚动吸附布局：标题 + 设置在上，居中呼吸球体（兼开始 / 暂停按钮）+ 超大倒计时在下
@@ -48,7 +48,7 @@ Open `index.html` directly in a browser. Adjust durations on the first screen, t
 - Four presets: Box 4-4-4-4, Sleep 4-7-8, Relax 4-0-6, Deep 5-5-5-5
 - "Remember frequent combos" option: every Start records custom four-duration combos (built-in presets are excluded), sorted by usage count (up to 8). Click a combo to apply it, remove one, or clear all. Data is stored locally in the browser
 - Cycle count (`0` = endless) and volume control
-- Four dark, non-solid themes: Space, Forest, Ocean, Taiji (Space by default); the choice is saved locally. Text uses purple-tinted tones that vary slightly per theme, never white
+- Four dark, non-solid themes: Space (purple), Forest (green), Ocean (blue), Taiji (black/white/gray), with Space as the default. The choice is saved locally, and text, gas, and phase colors follow each theme's palette
 - All three sound cues **enabled by default**: phase cues, voice announcements, and second ticks; each can be turned off individually
 - Chinese / English UI switch, with the choice saved locally in the browser
 - Two-screen scroll-snap layout: title and settings first, then a centered breathing orb that doubles as the start/pause button with a large countdown
