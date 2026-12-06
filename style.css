@@ -19,6 +19,7 @@
     scroll-snap-type: y mandatory;
     scroll-behavior: smooth;
   }
+  html:has(input:focus), html:has(select:focus) { scroll-snap-type: none; }
 
   body {
     --text: #dbe8dd;
@@ -388,7 +389,9 @@
   .hint { margin-top: 20px; min-height: 18px; font-size: 14px; letter-spacing: 0.04em; color: var(--muted); text-align: center; }
 
   @media (max-width: 520px) {
-    .setup { padding: 76px 12px 26px; gap: 16px; }
+    html { scroll-snap-type: y proximity; }
+    .setup, .timer { scroll-snap-stop: normal; }
+    .setup { justify-content: flex-start; padding: 56px 12px 28px; gap: 14px; }
     .timer { padding: 48px 12px 28px; }
     .lang-switch { top: 14px; right: 14px; }
     .settings { padding: 18px; }
